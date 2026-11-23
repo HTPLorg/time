@@ -1,0 +1,119 @@
+<htpl>
+  <!-- time 0.1.0 — date helpers over the Phase 7 date builtins
+       (SPEC §17.2). All dates are ISO-8601 strings, everything is
+       UTC. Invalid dates are NOT swallowed: format_short, add_days
+       and add_hours let date_format / date_add raise their
+       `invalid date: <date>` errors, and the other functions
+       normalise through date_format first, so they raise the same
+       error for an unparseable date.
+       Public API:
+         format_short(date) -> string
+           "2026-11-22" (YYYY-MM-DD).
+         format_long(date) -> string
+           "22 November 2026" (day without a leading zero, full
+           English month name, year).
+         add_days(date, n) -> string
+           date_add(date, n, 'days'); n may be negative.
+         add_hours(date, n) -> string
+           date_add(date, n, 'hours'); n may be negative.
+         days_between(a, b) -> number
+           Integer days, b minus a (negative when b is before a).
+           Pure arithmetic on the parsed ISO components (Julian day
+           number) — no stepping loop. Time-of-day is ignored.
+         is_before(a, b) -> bool
+           True when a is strictly earlier than b (time-of-day
+           counts, unlike days_between).
+         is_after(a, b) -> bool
+           True when a is strictly later than b.
+         human_ago(date) -> string
+           "just now" (< 60 s), "1 minute ago" / "N minutes ago"
+           (< 1 h), "1 hour ago" / "N hours ago" (< 1 day),
+           "1 day ago" / "N days ago" otherwise, computed against
+           date_now(). A future date reads as "just now".
+       Internal helpers (not public API): _jdn(y, m, d) is the
+       Fliegel-Van Flandern Julian day number; _day_number(d) is
+       the JDN of an ISO date; _epoch_seconds(d) is Unix seconds. -->
+  <func name="_jdn" params="y: number, m: number, d: number" returns="number">
+    <var name="a" value="math_floor((14 - m) / 12)" />
+    <var name="yy" value="y + 4800 - a" />
+    <var name="mm" value="m + 12 * a - 3" />
+    <return value="d + math_floor((153 * mm + 2) / 5) + 365 * yy + math_floor(yy / 4) - math_floor(yy / 100) + math_floor(yy / 400) - 32045" />
+  </func>
+
+  <func name="_day_number" params="d: string" returns="number">
+    <var name="n" value="date_format(d, 'YYYY-MM-DDTHH:mm:ssZ')" />
+    <return value="_jdn(int(str_slice(n, 0, 4)), int(str_slice(n, 5, 7)), int(str_slice(n, 8, 10)))" />
+  </func>
+
+  <func name="_epoch_seconds" params="d: string" returns="number">
+    <var name="n" value="date_format(d, 'YYYY-MM-DDTHH:mm:ssZ')" />
+    <var name="hh" value="int(str_slice(n, 11, 13))" />
+    <var name="mi" value="int(str_slice(n, 14, 16))" />
+    <var name="ss" value="int(str_slice(n, 17, 19))" />
+    <var name="days" value="_day_number(n)" />
+    <return value="(days - 2440588) * 86400 + hh * 3600 + mi * 60 + ss" />
+  </func>
+
+  <func name="format_short" params="d: string" returns="string">
+    <return value="date_format(d, 'YYYY-MM-DD')" />
+  </func>
+
+  <func name="format_long" params="d: string" returns="string">
+    <var name="n" value="date_format(d, 'YYYY-MM-DDTHH:mm:ssZ')" />
+    <var name="months" value="['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']" />
+    <var name="mi" value="int(str_slice(n, 5, 7)) - 1" />
+    <return value="str(int(str_slice(n, 8, 10))) + ' ' + months[mi] + ' ' + str_slice(n, 0, 4)" />
+  </func>
+
+  <func name="add_days" params="d: string, n: number" returns="string">
+    <return value="date_add(d, n, 'days')" />
+  </func>
+
+  <func name="add_hours" params="d: string, n: number" returns="string">
+    <return value="date_add(d, n, 'hours')" />
+  </func>
+
+  <func name="days_between" params="a: string, b: string" returns="number">
+    <var name="da" value="_day_number(a)" />
+    <var name="db" value="_day_number(b)" />
+    <return value="db - da" />
+  </func>
+
+  <func name="is_before" params="a: string, b: string" returns="bool">
+    <var name="ea" value="_epoch_seconds(a)" />
+    <var name="eb" value="_epoch_seconds(b)" />
+    <return value="ea < eb" />
+  </func>
+
+  <func name="is_after" params="a: string, b: string" returns="bool">
+    <var name="ea" value="_epoch_seconds(a)" />
+    <var name="eb" value="_epoch_seconds(b)" />
+    <return value="ea > eb" />
+  </func>
+
+  <func name="human_ago" params="d: string" returns="string">
+    <var name="diff" value="time_unix() - _epoch_seconds(d)" />
+    <if cond="diff < 60">
+      <return value="'just now'" />
+    </if>
+    <if cond="diff < 3600">
+      <var name="m" value="math_floor(diff / 60)" />
+      <if cond="m == 1">
+        <return value="'1 minute ago'" />
+      </if>
+      <return value="str(m) + ' minutes ago'" />
+    </if>
+    <if cond="diff < 86400">
+      <var name="h" value="math_floor(diff / 3600)" />
+      <if cond="h == 1">
+        <return value="'1 hour ago'" />
+      </if>
+      <return value="str(h) + ' hours ago'" />
+    </if>
+    <var name="days" value="math_floor(diff / 86400)" />
+    <if cond="days == 1">
+      <return value="'1 day ago'" />
+    </if>
+    <return value="str(days) + ' days ago'" />
+  </func>
+</htpl>

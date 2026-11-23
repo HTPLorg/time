@@ -1,0 +1,6 @@
+{
+  "description": "Date formatting and arithmetic over the Phase 7 date builtins.",
+  "main": "gadget.htpl",
+  "name": "time",
+  "version": "0.1.0"
+}
