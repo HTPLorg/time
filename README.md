@@ -2,13 +2,13 @@
 
 Date formatting and arithmetic over the Phase 7 date builtins.
 
-Official HTPL gadget. Version 0.1.0.
+Official HTPL gadget. Version 0.1.1.
 
 ## Install
 
 ```sh
 htpl pm install time
-htpl pm install time@0.1.0
+htpl pm install time@0.1.1
 ```
 
 ## Usage
@@ -30,7 +30,7 @@ htpl pm install time@0.1.0
 
 ## Notes from the source
 
-time 0.1.0 — date helpers over the Phase 7 date builtins
+time 0.1.1 - date helpers over the Phase 7 date builtins
       (SPEC §17.2). All dates are ISO-8601 strings, everything is
       UTC. Invalid dates are NOT swallowed: format_short, add_days
       and add_hours let date_format / date_add raise their
@@ -50,7 +50,7 @@ time 0.1.0 — date helpers over the Phase 7 date builtins
         days_between(a, b) -> number
           Integer days, b minus a (negative when b is before a).
           Pure arithmetic on the parsed ISO components (Julian day
-          number) — no stepping loop. Time-of-day is ignored.
+          number) - no stepping loop. Time-of-day is ignored.
         is_before(a, b) -> bool
           True when a is strictly earlier than b (time-of-day
           counts, unlike days_between).
@@ -67,4 +67,4 @@ time 0.1.0 — date helpers over the Phase 7 date builtins
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MITNC-1.0. See [LICENSE](LICENSE).
