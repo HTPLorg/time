@@ -1,6 +1,6 @@
 # time
 
-Date formatting and arithmetic over the Phase 7 date builtins.
+Date formatting and arithmetic for HTPL programs.
 
 Official HTPL gadget. Version 0.1.1.
 
@@ -30,8 +30,7 @@ htpl pm install time@0.1.1
 
 ## Notes from the source
 
-time 0.1.1 - date helpers over the Phase 7 date builtins
-      (SPEC §17.2). All dates are ISO-8601 strings, everything is
+time 0.1.1 - date helpers for HTPL programs. All dates are ISO-8601 strings, everything is
       UTC. Invalid dates are NOT swallowed: format_short, add_days
       and add_hours let date_format / date_add raise their
       `invalid date: <date>` errors, and the other functions
